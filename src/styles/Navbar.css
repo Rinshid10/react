@@ -23,3 +23,33 @@
 .nav-cta:hover { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
 .mobile-nav-cta { width: 100%; margin-top: 0.5rem; padding: 0.85rem 1rem; border-radius: var(--radius-lg); font-weight: 600; color: var(--color-on-accent); background: var(--gradient-primary); }
 @media (max-width: 768px) { .nav-cta { display: none; } }
+
+/* --- Motion ---------------------------------------------------------------- */
+
+/* A hairline draws under a link from the left on hover, and retreats to the
+   right on leave: the pointer appears to pull it along. The active link has
+   its own Framer-driven indicator, so the hairline stays off it. */
+.nav-link::after {
+  content: '';
+  position: absolute;
+  left: 1rem; right: 1rem; bottom: 0.25rem;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nav-link:hover::after { transform: scaleX(1); transform-origin: left; }
+.nav-link.active::after { display: none; }
+
+/* The wordmark's letters spread a touch on hover. */
+.logo-script { transition: border-color 0.3s, letter-spacing 0.3s; }
+.logo:hover .logo-script { letter-spacing: 0.02em; }
+
+/* The toggle's icons are swapped by Framer; the button itself needs its
+   background to ease rather than snap. */
+.theme-toggle { transition: background 0.25s, color 0.25s; overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-link::after, .logo-script { transition: none; }
+}

@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { scrollToId } from '../lib/scroll';
-import { motion, useInView } from 'framer-motion';
+import { motion, useInView, useReducedMotion } from 'framer-motion';
 import {
   FiSmartphone,
   FiCode,
@@ -24,6 +24,8 @@ const serviceIcons: Record<string, React.ComponentType> = {
   zap: FiZap,
 };
 
+const EASE = [0.22, 1, 0.36, 1] as const;
+
 const guaranteeIcons: Record<string, React.ComponentType> = {
   shield: FiShield,
   clock: FiClock,
@@ -45,7 +47,7 @@ const Services = () => {
   const { services, guarantees, personalInfo } = usePortfolio();
   const ref = useRef<HTMLElement>(null);
   const isInView = useInView(ref, { once: true, margin: '-100px' });
-
+  const reduce = useReducedMotion();
 
   // Send the visitor to the contact form with this service pre-selected.
   const enquire = (title: string) => {
@@ -102,14 +104,33 @@ const Services = () => {
                 <h3 className="service-title">{service.title}</h3>
                 <p className="service-description">{service.description}</p>
 
+                {/* The ticks land one after another as the card scrolls in,
+                    so the list reads as being checked off. */}
                 <ul className="service-deliverables">
-                  {service.deliverables.map((d) => (
-                    <li key={d}>
-                      <span className="deliverable-check" aria-hidden="true">
+                  {service.deliverables.map((d, di) => (
+                    <motion.li
+                      key={d}
+                      initial={reduce ? false : { opacity: 0, x: -10 }}
+                      whileInView={{ opacity: 1, x: 0 }}
+                      viewport={{ once: true, margin: '-40px' }}
+                      transition={{ duration: 0.45, delay: reduce ? 0 : 0.2 + di * 0.08, ease: EASE }}
+                    >
+                      <motion.span
+                        className="deliverable-check"
+                        aria-hidden="true"
+                        initial={reduce ? false : { scale: 0 }}
+                        whileInView={{ scale: 1 }}
+                        viewport={{ once: true, margin: '-40px' }}
+                        transition={
+                          reduce
+                            ? { duration: 0 }
+                            : { type: 'spring', stiffness: 400, damping: 18, delay: 0.3 + di * 0.08 }
+                        }
+                      >
                         <FiCheck />
-                      </span>
+                      </motion.span>
                       <span>{d}</span>
-                    </li>
+                    </motion.li>
                   ))}
                 </ul>
 
@@ -138,22 +159,42 @@ const Services = () => {
         {guarantees.length > 0 && (
           <motion.ul
             className="services-guarantees"
-            initial={{ opacity: 0, y: 24 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.3 }}
+            initial={reduce ? false : { opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 0.6, ease: EASE }}
           >
-            {guarantees.map((g) => {
+            {guarantees.map((g, gi) => {
               const Icon = guaranteeIcons[g.icon] ?? FiShield;
               return (
-                <li key={g.title}>
-                  <span className="guarantee-icon" aria-hidden="true">
+                // Each tile rises on its own beat, and the ring around the
+                // icon pops in a moment after it.
+                <motion.li
+                  key={g.title}
+                  initial={reduce ? false : { opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-60px' }}
+                  transition={{ duration: 0.55, delay: reduce ? 0 : 0.15 + gi * 0.12, ease: EASE }}
+                >
+                  <motion.span
+                    className="guarantee-icon"
+                    aria-hidden="true"
+                    initial={reduce ? false : { scale: 0.4, opacity: 0 }}
+                    whileInView={{ scale: 1, opacity: 1 }}
+                    viewport={{ once: true, margin: '-60px' }}
+                    transition={
+                      reduce
+                        ? { duration: 0 }
+                        : { type: 'spring', stiffness: 300, damping: 18, delay: 0.3 + gi * 0.12 }
+                    }
+                  >
                     <Icon />
-                  </span>
+                  </motion.span>
                   <span className="guarantee-text">
                     <strong>{g.title}</strong>
                     <span>{g.description}</span>
                   </span>
-                </li>
+                </motion.li>
               );
             })}
           </motion.ul>

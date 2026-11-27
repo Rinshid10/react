@@ -7,7 +7,7 @@ import { usePortfolio } from '../context/PortfolioContext';
 import type { Project, ProjectShot } from '../types';
 import CardModal from './effects/CardModal';
 import TiltCard from './effects/TiltCard';
-import TextReveal3D from './effects/TextReveal3D';
+import SectionIntro from './SectionIntro';
 import '../styles/Projects.css';
 
 /**
@@ -298,22 +298,12 @@ const Projects = () => {
   return (
     <section id="projects" className="projects" ref={ref}>
       <div className="projects-container">
-        <motion.div
-          className="section-header"
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-        >
-          <span className="section-tag">Portfolio</span>
-          <h2 className="section-title">
-            <TextReveal3D>
-              Featured <span className="highlight">Projects</span>
-            </TextReveal3D>
-          </h2>
-          <p className="section-subtitle">
-            A selection of my recent work showcasing my skills and expertise
-          </p>
-        </motion.div>
+        <SectionIntro
+          tag="Portfolio"
+          ask="Does it actually ship?"
+          answer={<>See for <em>yourself</em>.</>}
+          note="Live apps on both stores and web products you can open right now."
+        />
 
         <motion.div
           className="work-filters"

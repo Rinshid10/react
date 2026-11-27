@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { FiMapPin, FiArrowUpRight } from 'react-icons/fi';
 import { usePortfolio } from '../context/PortfolioContext';
-import TextReveal3D from './effects/TextReveal3D';
+import SectionIntro from './SectionIntro';
 import Typewriter from './effects/Typewriter';
 import CountUp from './effects/CountUp';
 import type { Experience as ExperienceEntry } from '../types';
@@ -104,20 +104,12 @@ const Experience = () => {
   return (
     <section id="experience" className="experience" ref={ref}>
       <div className="experience-container">
-        <motion.div
-          className="section-header"
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-        >
-          <span className="section-tag">Experience</span>
-          <h2 className="section-title">
-            <TextReveal3D>
-              My <span className="highlight">Journey</span>
-            </TextReveal3D>
-          </h2>
-          <p className="section-subtitle">Professional experience and career path</p>
-        </motion.div>
+        <SectionIntro
+          tag="Experience"
+          ask="Where have I been?"
+          answer={<>The <em>journey</em> so far.</>}
+          note="Professional experience and career path"
+        />
 
         {/* Derived from the entries, so it stays true when the admin edits. */}
         <motion.p

@@ -21,7 +21,7 @@ import {
 import { usePortfolio } from '../context/PortfolioContext';
 import type { Skill, SkillCategory } from '../types';
 import '../styles/Skills.css';
-import TextReveal3D from './effects/TextReveal3D';
+import SectionIntro from './SectionIntro';
 
 /**
  * Skills Component
@@ -231,17 +231,12 @@ const Skills = () => {
         initial="hidden"
         animate={isInView ? 'visible' : 'hidden'}
       >
-        <motion.div className="section-header" variants={itemVariants}>
-          <span className="section-tag">Skills</span>
-          <h2 className="section-title">
-            <TextReveal3D>
-              The <span className="highlight">Toolkit</span>
-            </TextReveal3D>
-          </h2>
-          <p className="section-subtitle">
-            The stack I build with, end to end.
-          </p>
-        </motion.div>
+        <SectionIntro
+          tag="Skills"
+          ask="What do I build with?"
+          answer={<>The whole <em>toolkit</em>.</>}
+          note="The stack I build with, end to end."
+        />
 
         <div className="stack-groups">
           {groups.map((group, groupIndex) => (
@@ -257,13 +252,21 @@ const Skills = () => {
                 {group.category}
               </motion.h3>
 
-              <StackRow
-                items={group.items}
-                // Alternating direction stops the rows reading as one sliding
-                // block, and gives the eye a fixed point between them.
-                reversed={groupIndex % 2 === 1}
-                paused={reduce ?? false}
-              />
+              {/* Each belt slides in from the side it travels from, so the
+                  entrance and the loop read as one continuous movement. */}
+              <motion.div
+                initial={reduce ? false : { opacity: 0, x: groupIndex % 2 === 1 ? 64 : -64 }}
+                animate={isInView ? { opacity: 1, x: 0 } : {}}
+                transition={{ duration: 0.9, delay: 0.1 + groupIndex * 0.09, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <StackRow
+                  items={group.items}
+                  // Alternating direction stops the rows reading as one sliding
+                  // block, and gives the eye a fixed point between them.
+                  reversed={groupIndex % 2 === 1}
+                  paused={reduce ?? false}
+                />
+              </motion.div>
             </motion.div>
           ))}
         </div>

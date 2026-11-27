@@ -20,7 +20,7 @@ import { submitEnquiry } from '../lib/appwrite';
 import { isEnquiryMailConfigured, sendEnquiryEmail } from '../lib/enquiryMail';
 import { ContactForm } from '../types';
 import '../styles/Contact.css';
-import TextReveal3D from './effects/TextReveal3D';
+import SectionIntro from './SectionIntro';
 
 const emptyForm: ContactForm = {
   name: '',
@@ -269,29 +269,19 @@ const Contact = () => {
       </div>
 
       <div className="contact-container">
-        <motion.div
-          className="section-header"
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
+        <SectionIntro
+          tag="Contact"
+          ask="Have a project in mind?"
+          answer={<>Let's make it <em>work</em>.</>}
+          note="Tell me what you need and I'll get back to you as soon as possible — I'll reply with whether I'm the right fit and what it would take."
         >
-          <span className="section-tag">Contact</span>
-          <h2 className="section-title">
-            <TextReveal3D>
-              Let's Build <span className="highlight">Something That Works</span>
-            </TextReveal3D>
-          </h2>
-          <p className="section-subtitle">
-            Tell me what you need and I'll get back to you as soon as possible — I'll reply
-            with whether I'm the right fit and what it would take.
-          </p>
           <motion.span
             className="contact-rule"
             initial={{ scaleX: 0 }}
             animate={isInView ? { scaleX: 1 } : {}}
-            transition={{ duration: 0.7, delay: 0.4, ease: EASE }}
+            transition={{ duration: 0.7, delay: 0.6, ease: EASE }}
           />
-        </motion.div>
+        </SectionIntro>
 
         <div className="contact-content">
           {/* --- Get in touch ---------------------------------------------- */}

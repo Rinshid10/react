@@ -8,6 +8,13 @@ import About from './components/About';
 import Skills from './components/Skills';
 import Footer from './components/Footer';
 import AnimatedCursor from './components/AnimatedCursor';
+import ScrollProgress from './components/effects/ScrollProgress';
+import SmoothScroll from './components/effects/SmoothScroll';
+import './styles/global.css';
+// Cross-section micro-interactions (button shine, pressed states).
+import './styles/motion.css';
+// Last, so the phone-breakpoint fixes win ties against component stylesheets.
+import './styles/mobile.css';
 
 // Below-the-fold sections are split out of the first bundle. The hero paints
 // without their code; the chunks are then fetched during the first idle
@@ -35,11 +42,6 @@ const prefetchSections = () => {
 const Placeholder = ({ id }: { id: string }) => (
   <section id={id} aria-busy="true" style={{ minHeight: '80vh' }} />
 );
-import ScrollProgress from './components/effects/ScrollProgress';
-import SmoothScroll from './components/effects/SmoothScroll';
-import './styles/global.css';
-// Last, so the phone-breakpoint fixes win ties against component stylesheets.
-import './styles/mobile.css';
 
 // Section order, top to bottom. Also drives the scroll-spy below, so it must
 // stay in sync with what is rendered.

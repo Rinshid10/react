@@ -10,7 +10,7 @@ import {
 } from 'react-icons/fi';
 import { usePortfolio } from '../context/PortfolioContext';
 import '../styles/About.css';
-import TextReveal3D from './effects/TextReveal3D';
+import SectionIntro from './SectionIntro';
 import CountUp from './effects/CountUp';
 
 /**
@@ -70,18 +70,12 @@ const About = () => {
         animate={isInView ? 'visible' : 'hidden'}
       >
         {/* Section Header */}
-        <motion.div className="section-header" variants={itemVariants}>
-          <span className="section-tag">About Me</span>
-          <h2 className="section-title">
-            <TextReveal3D>
-              A Developer Who <span className="highlight">Ships</span>, Then{' '}
-              <span className="highlight">Stays</span>.
-            </TextReveal3D>
-          </h2>
-          <p className="section-subtitle">
-            One person accountable from the first call to the store listing.
-          </p>
-        </motion.div>
+        <SectionIntro
+          tag="About Me"
+          ask="Who's behind the code?"
+          answer={<>Someone who ships, then <em>stays</em>.</>}
+          note="One person accountable from the first call to the store listing."
+        />
 
         <div className="about-content">
           {/* Bio Section */}
@@ -101,14 +95,21 @@ const About = () => {
               </div>
 
               {/* Quick Stats — driven by the shared stats list */}
+              {/* Each figure rises on its own beat before it starts counting. */}
               <div className="quick-stats">
-                {stats.map((stat) => (
-                  <div className="stat" key={stat.label}>
+                {stats.map((stat, si) => (
+                  <motion.div
+                    className="stat"
+                    key={stat.label}
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={isInView ? { opacity: 1, y: 0 } : {}}
+                    transition={{ duration: 0.5, delay: 0.5 + si * 0.12, ease: [0.22, 1, 0.36, 1] }}
+                  >
                     <span className="stat-number">
                       <CountUp value={stat.value} />
                     </span>
                     <span className="stat-label">{stat.label}</span>
-                  </div>
+                  </motion.div>
                 ))}
               </div>
             </div>

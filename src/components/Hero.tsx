@@ -1,5 +1,5 @@
-import { useRef } from 'react';
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { useEffect, useRef } from 'react';
+import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
 import { scrollToId } from '../lib/scroll';
 import { FiArrowUpRight, FiArrowDown, FiGithub, FiLinkedin, FiInstagram } from 'react-icons/fi';
 import { usePortfolio } from '../context/PortfolioContext';
@@ -39,6 +39,42 @@ const Hero = () => {
   const stageOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0]);
   const decoY = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [0, -120]);
 
+  // Pointer parallax: the layers behind the word drift against the cursor,
+  // each by a different amount, so the hero has depth when the mouse moves
+  // across it. Normalised -0.5..0.5 from the viewport, run through a soft
+  // spring so the layers glide rather than track. Fine-pointer only: on
+  // touch there is no cursor, and reduced motion leaves the layers still.
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const sx = useSpring(mx, { stiffness: 50, damping: 20, mass: 0.8 });
+  const sy = useSpring(my, { stiffness: 50, damping: 20, mass: 0.8 });
+  const glowX = useTransform(sx, (v) => v * -60);
+  const glowY = useTransform(sy, (v) => v * -40);
+  const dotsX = useTransform(sx, (v) => v * 24);
+  const dotsY = useTransform(sy, (v) => v * 18);
+  const cutX = useTransform(sx, (v) => v * -18);
+  const cutY = useTransform(sy, (v) => v * -12);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || reduce) return;
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    const onMove = (e: PointerEvent) => {
+      mx.set(e.clientX / window.innerWidth - 0.5);
+      my.set(e.clientY / window.innerHeight - 0.5);
+    };
+    const onLeave = () => {
+      mx.set(0);
+      my.set(0);
+    };
+    el.addEventListener('pointermove', onMove, { passive: true });
+    el.addEventListener('pointerleave', onLeave);
+    return () => {
+      el.removeEventListener('pointermove', onMove);
+      el.removeEventListener('pointerleave', onLeave);
+    };
+  }, [reduce, mx, my]);
+
   const scrollTo = (id: string) => {
     const element = document.getElementById(id);
     if (element) {
@@ -63,8 +99,8 @@ const Hero = () => {
 
       {/* Background decoration, all purely visual. */}
       <motion.div className="hero-deco" aria-hidden="true" style={{ y: decoY }}>
-        <span className="deco-glow" />
-        <span className="deco-dots" />
+        <motion.span className="deco-glow" style={{ x: glowX, y: glowY }} />
+        <motion.span className="deco-dots" style={{ x: dotsX, y: dotsY }} />
       </motion.div>
 
       <motion.div className="hero-stage" style={{ y: stageY, scale: stageScale, opacity: stageOpacity }}>
@@ -77,7 +113,7 @@ const Hero = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
           >
-            <img src={personalInfo.portraitUrl} alt="" />
+            <motion.img src={personalInfo.portraitUrl} alt="" style={{ x: cutX, y: cutY }} />
           </motion.div>
         )}
 

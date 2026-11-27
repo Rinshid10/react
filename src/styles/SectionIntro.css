@@ -1,0 +1,33 @@
+/* Section intro: question in the muted tone, answer in full, one word in an
+   italic serif. The same voice as the footer's closing line, a size down and
+   centred to sit over the section layouts. */
+
+.intro-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: clamp(2.2rem, 5.4vw, 4.4rem);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  margin-bottom: 1.1rem;
+}
+
+/* Each line is clipped to its own box so the text rises out of nothing. The
+   padding keeps descenders and the italic's overhang from being shaved off. */
+.intro-line { display: block; overflow: hidden; padding: 0.06em 0.1em 0.1em; }
+.intro-ask { display: block; color: var(--color-text-muted); }
+.intro-answer { display: block; color: var(--color-text-primary); }
+.intro-answer em {
+  font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  padding-right: 0.04em;
+}
+
+.intro .section-tag { display: inline-block; }
+
+@media (max-width: 640px) {
+  .intro-title { font-size: clamp(2rem, 9.5vw, 2.8rem); }
+}

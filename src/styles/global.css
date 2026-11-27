@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@500;600&family=Instrument+Serif:ital@0;1&display=swap');
 
 /* ===========================================================================
    Palette — black and white
@@ -15,7 +15,7 @@
 :root {
   /* Surfaces */
   --color-bg-primary: #000000;
-  --color-bg-secondary: #0a0a0a;   /* alternating section band */
+  --color-bg-secondary: #000000;   /* alternating band: same black, the hairline rules carry the break */
   --color-bg-tertiary: #161616;    /* cards, inputs, chips */
 
   /* Ink */

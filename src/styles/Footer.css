@@ -1,31 +1,50 @@
 .footer {
+  position: relative;
   background: var(--color-bg-primary);
   border-top: 1px solid var(--line);
-  padding: 4.5rem 2rem 2rem;
+  padding: 5.5rem 2rem 0;
+  overflow: hidden;
 }
 .footer-container { max-width: 1100px; margin: 0 auto; }
 
-/* Closing call to action */
+/* --- Closing line ------------------------------------------------------------
+   "Still scrolling?" in the muted tone, "We should talk." in full white, the
+   last word in an italic serif. Big, left-aligned, plenty of air. */
 .footer-cta {
-  padding-bottom: 2.5rem;
-  margin-bottom: 3rem;
+  padding-bottom: 3rem;
+  margin-bottom: 3.5rem;
   border-bottom: 1px solid var(--line);
 }
-.footer-cta-label {
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
-  color: var(--color-text-muted);
-  margin-bottom: 0.6rem;
+.footer-closing {
+  display: flex;
+  flex-direction: column;
+  font-size: clamp(2.6rem, 7.2vw, 6.25rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  margin-bottom: 2rem;
 }
+/* The clip box. A little padding so descenders and the italic's overhang
+   are not shaved off at rest. */
+.footer-closing-line { display: block; overflow: hidden; padding: 0.06em 0.08em 0.1em 0; margin-left: -0.02em; }
+.footer-closing-ask { display: block; color: var(--color-text-muted); }
+.footer-closing-answer { display: block; color: var(--color-text-primary); }
+.footer-closing-answer em {
+  font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  padding-right: 0.04em;
+}
+
 .footer-cta-link {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: clamp(1.35rem, 4vw, 2.4rem);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--color-text-primary);
+  font-size: clamp(1.1rem, 2.2vw, 1.45rem);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--color-text-secondary);
   word-break: break-all;
   transition: color 0.25s;
 }
@@ -132,14 +151,82 @@
 }
 .footer-top:hover { color: var(--color-text-primary); }
 
+/* --- The name, running off the bottom ------------------------------------------
+   Set as big as the viewport allows, in a tone only a step above the page, and
+   clipped at the bottom so the letters leave the screen. The rule above it is
+   the one from the reference: the band begins where the copy ends. */
+.footer-mark {
+  position: relative;
+  margin-top: 2.5rem;
+  border-top: 1px solid var(--line);
+  height: 0.62em;                    /* in the mark's own font size, set below */
+  font-size: clamp(5rem, 19.5vw, 19rem);
+  overflow: hidden;
+  text-align: center;
+}
+.footer-mark-text {
+  display: block;
+  font-weight: 800;
+  line-height: 0.78;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-text-primary);
+  opacity: 0.07;
+  user-select: none;
+}
+.light-mode .footer-mark-text { opacity: 0.08; }
+
+/* The letters rise into the frame as the footer scrolls up, so the mark feels
+   anchored to the page below rather than painted on the footer. */
+@supports (animation-timeline: view()) {
+  .footer-mark-text { animation: footer-mark-rise linear both; animation-timeline: view(); animation-range: entry 0% cover 60%; }
+  @media (prefers-reduced-motion: reduce) { .footer-mark-text { animation: none; } }
+}
+@keyframes footer-mark-rise { from { translate: 0 0.35em; } to { translate: 0 0; } }
+
 @media (max-width: 860px) {
   .footer-content { grid-template-columns: 1fr 1fr; }
   .footer-brand { grid-column: 1 / -1; }
 }
 
 @media (max-width: 560px) {
-  .footer { padding: 3.5rem 1.25rem 1.75rem; }
-  .footer-cta { margin-bottom: 2.25rem; }
+  .footer { padding: 4rem 1.25rem 0; }
+  .footer-cta { padding-bottom: 2.25rem; margin-bottom: 2.25rem; }
+  .footer-closing { font-size: clamp(2.3rem, 11.5vw, 3.4rem); margin-bottom: 1.5rem; }
+  .footer-mark { margin-top: 2rem; }
   .footer-content { grid-template-columns: 1fr; gap: 2.25rem; }
   .footer-bottom { flex-direction: column-reverse; align-items: flex-start; gap: 0.75rem; }
+}
+
+/* --- Motion ---------------------------------------------------------------- */
+
+/* Quick links step to the right on hover, with a dash growing in behind. */
+.footer-nav a { position: relative; display: inline-block; transition: color 0.25s, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+.footer-nav a::before {
+  content: '';
+  position: absolute;
+  left: -0.9rem; top: 50%;
+  width: 0.5rem; height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.footer-nav a:hover { transform: translateX(0.9rem); }
+.footer-nav a:hover::before { transform: scaleX(1); }
+
+/* Social tiles lift, and the glyph inside turns a touch. */
+.footer-social a { transition: background 0.25s, color 0.25s, border-color 0.25s, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+.footer-social a:hover { transform: translateY(-3px); }
+.footer-social a svg { transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+.footer-social a:hover svg { transform: scale(1.12) rotate(-8deg); }
+
+/* The back-to-top arrow nudges upward. */
+.footer-top svg { transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+.footer-top:hover svg { transform: translateY(-3px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-nav a, .footer-nav a::before, .footer-social a, .footer-social a svg, .footer-top svg { transition: none; }
+  .footer-nav a:hover, .footer-social a:hover, .footer-social a:hover svg, .footer-top:hover svg { transform: none; }
 }

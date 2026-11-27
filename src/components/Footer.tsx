@@ -1,6 +1,69 @@
+import { useRef } from 'react';
+import { motion, useInView, useReducedMotion } from 'framer-motion';
+import type { Variants } from 'framer-motion';
 import { FiGithub, FiLinkedin, FiInstagram, FiMail, FiArrowUpRight, FiArrowUp } from 'react-icons/fi';
 import { usePortfolio } from '../context/PortfolioContext';
 import '../styles/Footer.css';
+
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+// Entrance variants for the link columns: a rise for blocks and a spring pop
+// for the round social tiles.
+const column: Variants = {
+  hidden: { opacity: 0, y: 18 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } },
+};
+const pop: Variants = {
+  hidden: { opacity: 0, scale: 0.5 },
+  visible: { opacity: 1, scale: 1, transition: { type: 'spring', stiffness: 320, damping: 18 } },
+};
+
+/**
+ * The closing line. Two big lines that rise in one after the other as the
+ * footer scrolls into view: a muted "Still scrolling?" and then the answer
+ * in full white, with the last word set in an italic serif so it lands
+ * differently from everything else on the page. The email link under it is
+ * the actual call to action.
+ */
+const ClosingLine = ({ email }: { email: string }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, margin: '-15% 0px' });
+  const reduce = useReducedMotion();
+
+  const rise = (delay: number) => ({
+    initial: reduce ? false : { opacity: 0, y: '0.6em' },
+    animate: inView ? { opacity: 1, y: 0 } : {},
+    transition: { duration: 0.9, delay: reduce ? 0 : delay, ease: EASE },
+  });
+
+  return (
+    <div className="footer-cta" ref={ref}>
+      <h2 className="footer-closing">
+        {/* Each line is clipped to its own box so the text rises out of nothing. */}
+        <span className="footer-closing-line">
+          <motion.span className="footer-closing-ask" {...rise(0)}>
+            Still scrolling?
+          </motion.span>
+        </span>
+        <span className="footer-closing-line">
+          <motion.span className="footer-closing-answer" {...rise(0.18)}>
+            We should <em>talk</em>.
+          </motion.span>
+        </span>
+      </h2>
+      <motion.a
+        className="footer-cta-link"
+        href={`mailto:${email}`}
+        initial={reduce ? false : { opacity: 0, y: 12 }}
+        animate={inView ? { opacity: 1, y: 0 } : {}}
+        transition={{ duration: 0.7, delay: reduce ? 0 : 0.5, ease: EASE }}
+      >
+        {email}
+        <FiArrowUpRight />
+      </motion.a>
+    </div>
+  );
+};
 
 // Every id here must match a <section id> rendered in App.tsx.
 const quickLinks = [
@@ -30,16 +93,18 @@ const Footer = () => {
     <footer className="footer">
       <div className="footer-container">
         {/* Last chance to convert before the page ends. */}
-        <div className="footer-cta">
-          <p className="footer-cta-label">Have a project in mind?</p>
-          <a className="footer-cta-link" href={`mailto:${personalInfo.email}`}>
-            {personalInfo.email}
-            <FiArrowUpRight />
-          </a>
-        </div>
+        <ClosingLine email={personalInfo.email} />
 
-        <div className="footer-content">
-          <div className="footer-brand">
+        {/* The three columns rise in turn as the footer scrolls in, then the
+            links and social tiles land one after another inside them. */}
+        <motion.div
+          className="footer-content"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: '-10% 0px' }}
+          variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.12 } } }}
+        >
+          <motion.div className="footer-brand" variants={column}>
             <a href="#hero" className="footer-logo" aria-label="Back to top">
               {personalInfo.name}
             </a>
@@ -52,38 +117,45 @@ const Footer = () => {
                 {personalInfo.availability}
               </span>
             )}
-          </div>
+          </motion.div>
 
-          <nav className="footer-section" aria-label="Footer">
+          <motion.nav className="footer-section" aria-label="Footer" variants={column}>
             <h4>Quick Links</h4>
-            <ul className="footer-nav">
+            <motion.ul
+              className="footer-nav"
+              variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.05, delayChildren: 0.2 } } }}
+            >
               {quickLinks.map((item) => (
-                <li key={item.id}>
+                <motion.li key={item.id} variants={column}>
                   <a href={`#${item.id}`}>{item.label}</a>
-                </li>
+                </motion.li>
               ))}
-            </ul>
-          </nav>
+            </motion.ul>
+          </motion.nav>
 
-          <div className="footer-section">
+          <motion.div className="footer-section" variants={column}>
             <h4>Connect</h4>
-            <div className="footer-social">
+            <motion.div
+              className="footer-social"
+              variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.08, delayChildren: 0.25 } } }}
+            >
               {socials.map(({ icon: Icon, href, label }) => (
-                <a
+                <motion.a
                   key={label}
                   href={href}
                   target={href.startsWith('mailto:') ? undefined : '_blank'}
                   rel="noopener noreferrer"
                   aria-label={label}
                   title={label}
+                  variants={pop}
                 >
                   <Icon />
-                </a>
+                </motion.a>
               ))}
-            </div>
+            </motion.div>
             <p className="footer-location">{personalInfo.location}</p>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
 
         <div className="footer-bottom">
           <p>
@@ -93,6 +165,12 @@ const Footer = () => {
             Back to top <FiArrowUp />
           </a>
         </div>
+      </div>
+
+      {/* The name, set enormous and barely lighter than the page, running off
+          the bottom edge: the page ends on the signature. Decorative only. */}
+      <div className="footer-mark" aria-hidden="true">
+        <span className="footer-mark-text">{personalInfo.name}</span>
       </div>
     </footer>
   );

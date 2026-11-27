@@ -3,7 +3,7 @@ import { scrollToId } from '../lib/scroll';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { FiPhone, FiFileText, FiZap, FiTrendingUp, FiArrowRight } from 'react-icons/fi';
 import { usePortfolio } from '../context/PortfolioContext';
-import TextReveal3D from './effects/TextReveal3D';
+import SectionIntro from './SectionIntro';
 import '../styles/Process.css';
 
 const iconMap: Record<string, React.ComponentType> = {
@@ -41,22 +41,12 @@ const Process = () => {
   return (
     <section id="process" className="process" ref={ref}>
       <div className="process-container">
-        <motion.div
-          className="section-header"
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-        >
-          <span className="section-tag">How I Work</span>
-          <h2 className="section-title">
-            <TextReveal3D>
-              From First Call to <span className="highlight">Live Results</span>
-            </TextReveal3D>
-          </h2>
-          <p className="section-subtitle">
-            No mystery, no month-long silences. Here is exactly how a project runs.
-          </p>
-        </motion.div>
+        <SectionIntro
+          tag="How I Work"
+          ask="How does it run?"
+          answer={<>First call to <em>live</em>.</>}
+          note="No mystery, no month-long silences. Here is exactly how a project runs."
+        />
 
         <ol
           className="journey"
@@ -84,11 +74,31 @@ const Process = () => {
                 animate={isInView ? { opacity: 1, y: 0 } : {}}
                 transition={{ duration: 0.55, delay: stepDelay(i), ease: 'easeOut' }}
               >
-                {step.duration && <span className="journey-when">{step.duration}</span>}
+                {step.duration && (
+                  <motion.span
+                    className="journey-when"
+                    initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+                    animate={isInView ? { opacity: 1, y: 0 } : {}}
+                    transition={{ duration: 0.4, delay: stepDelay(i) + 0.3 }}
+                  >
+                    {step.duration}
+                  </motion.span>
+                )}
 
-                <span className="journey-node" aria-hidden="true">
+                {/* The node pops onto the line a beat after its step lands. */}
+                <motion.span
+                  className="journey-node"
+                  aria-hidden="true"
+                  initial={reduceMotion ? false : { scale: 0 }}
+                  animate={isInView ? { scale: 1 } : {}}
+                  transition={
+                    reduceMotion
+                      ? { duration: 0 }
+                      : { type: 'spring', stiffness: 320, damping: 16, delay: stepDelay(i) + 0.12 }
+                  }
+                >
                   <Icon />
-                </span>
+                </motion.span>
 
                 <div className="journey-body">
                   <span className="journey-index">

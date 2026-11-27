@@ -1,0 +1,74 @@
+/* Shared motion
+   ---------------------------------------------------------------------------
+   Micro-interactions that belong to no single section. Everything here is a
+   transform or opacity change on a composited layer, and all of it is turned
+   off under `prefers-reduced-motion`.
+--------------------------------------------------------------------------- */
+
+/* --- Button shine -----------------------------------------------------------
+   A narrow band of light crosses the main calls to action once as the
+   pointer lands. It is the only "material" effect on the site, so it is
+   reserved for the few buttons that actually move a visitor forward. */
+.btn-primary,
+.art-cta,
+.nav-cta,
+.service-cta,
+.mobile-nav-cta {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.btn-primary::before,
+.art-cta::before,
+.nav-cta::before,
+.service-cta::before,
+.mobile-nav-cta::before {
+  content: '';
+  position: absolute;
+  top: -20%; bottom: -20%;
+  left: -70%;
+  width: 45%;
+  z-index: -1;
+  /* These buttons flip to a white fill on hover, so the band is dark. */
+  background: linear-gradient(100deg, transparent 0%, rgba(0, 0, 0, 0.14) 50%, transparent 100%);
+  transform: skewX(-20deg);
+  pointer-events: none;
+  transition: left 0s 0.7s;
+}
+.light-mode .btn-primary::before,
+.light-mode .art-cta::before,
+.light-mode .nav-cta::before,
+.light-mode .service-cta::before,
+.light-mode .mobile-nav-cta::before {
+  background: linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, 0.35) 50%, transparent 100%);
+}
+.btn-primary:hover::before,
+.art-cta:hover::before,
+.nav-cta:hover::before,
+.service-cta:hover::before,
+.mobile-nav-cta:hover::before {
+  left: 130%;
+  transition: left 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* --- Pressed state ------------------------------------------------------------
+   Anything button-shaped gives slightly under the pointer. Framer's
+   `whileTap` covers the buttons it owns; this catches the plain ones. */
+.btn:active,
+.service-cta:active,
+.shot-link:active,
+.footer-social a:active {
+  transform: scale(0.97);
+}
+
+/* --- Section tag --------------------------------------------------------------
+   The outlined label fills on hover, so the eye has something to land on
+   while the heading rises beneath it. */
+.section-tag { transition: background 0.3s, color 0.3s, border-color 0.3s; }
+.section-tag:hover { background: var(--color-accent); color: var(--color-on-accent); border-color: var(--color-accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary::before, .art-cta::before, .nav-cta::before, .service-cta::before, .mobile-nav-cta::before { display: none; }
+  .btn:active, .service-cta:active, .shot-link:active, .footer-social a:active { transform: none; }
+  .section-tag { transition: none; }
+}

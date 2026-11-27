@@ -110,7 +110,20 @@ const Navbar = () => {
             transition={{ duration: 0.3 }}
             aria-label="Toggle theme"
           >
-            {isDarkMode ? <FiSun /> : <FiMoon />}
+            {/* The old icon turns and drops out as the new one turns in, so
+                the switch reads as a dial rather than a swap. */}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={isDarkMode ? 'sun' : 'moon'}
+                style={{ display: 'flex' }}
+                initial={{ rotate: -90, scale: 0.5, opacity: 0 }}
+                animate={{ rotate: 0, scale: 1, opacity: 1 }}
+                exit={{ rotate: 90, scale: 0.5, opacity: 0 }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              >
+                {isDarkMode ? <FiSun /> : <FiMoon />}
+              </motion.span>
+            </AnimatePresence>
           </motion.button>
 
           <motion.button

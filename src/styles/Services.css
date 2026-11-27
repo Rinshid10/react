@@ -230,3 +230,27 @@
   .service-card-foot { flex-direction: column; align-items: stretch; gap: 0.9rem; }
   .service-cta { justify-content: center; }
 }
+
+/* --- Motion ---------------------------------------------------------------- */
+
+/* The icon tile lifts and the mark inside it leans as the pointer crosses a
+   card; the guarantee rings turn the mark a quarter turn. Small, so they read
+   as the surface responding rather than as a separate animation. */
+.service-icon { transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s, border-color 0.3s; }
+.service-icon svg { transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+.service-card:hover .service-icon { transform: translateY(-3px); border-color: var(--line-strong); background: var(--color-bg-tertiary); }
+.service-card:hover .service-icon svg { transform: scale(1.12) rotate(-6deg); }
+
+.guarantee-icon { transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s, color 0.3s, border-color 0.3s; }
+.services-guarantees li:hover .guarantee-icon {
+  transform: rotate(-12deg) scale(1.08);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .service-icon, .service-icon svg, .guarantee-icon { transition: none; }
+  .service-card:hover .service-icon, .service-card:hover .service-icon svg,
+  .services-guarantees li:hover .guarantee-icon { transform: none; }
+}

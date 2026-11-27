@@ -567,3 +567,38 @@
   .shot:hover .shot-glow { transform: translate(-50%, -40%); }
   .shot-badge-dot { animation: none; }
 }
+
+/* --- Motion ---------------------------------------------------------------- */
+
+/* A band of light sweeps across the stage once as the pointer lands on a
+   card, like a reflection moving over a screen. Sits above the device. */
+.shot-stage::after {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0;
+  left: -60%;
+  width: 45%;
+  z-index: 3;
+  background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.08) 50%, transparent 100%);
+  transform: skewX(-18deg);
+  pointer-events: none;
+  transition: left 0s 0.9s;
+}
+.light-mode .shot-stage::after { background: linear-gradient(105deg, transparent 0%, rgba(0, 0, 0, 0.05) 50%, transparent 100%); }
+.shot:hover .shot-stage::after { left: 120%; transition: left 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* The category label and the icon lift with the card. */
+.shot-cat { transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+.shot:hover .shot-cat { transform: translateY(-3px); }
+.shot-icon { transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+.shot:hover .shot-icon { transform: rotate(-6deg) scale(1.08); }
+
+/* Filter pills give under the pointer. */
+.work-filter { transition: color 0.25s, border-color 0.25s, transform 0.2s; }
+.work-filter:active { transform: scale(0.95); }
+
+@media (prefers-reduced-motion: reduce) {
+  .shot-stage::after { display: none; }
+  .shot-cat, .shot-icon, .work-filter { transition: none; }
+  .shot:hover .shot-cat, .shot:hover .shot-icon, .work-filter:active { transform: none; }
+}

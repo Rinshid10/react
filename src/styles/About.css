@@ -23,3 +23,43 @@
 
 /* Icon row on the specialisation cards */
 .spec-top { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.85rem; }
+
+/* --- Motion ---------------------------------------------------------------- */
+
+/* The two columns drift at different rates as the section scrolls through,
+   so the bio and the grid read as two layers rather than one sheet. Uses
+   `translate`, which composes with the transform Framer sets on entry. */
+@supports (animation-timeline: view()) {
+  .about-bio-section { animation: about-drift-slow linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
+  .specializations   { animation: about-drift-fast linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
+  @media (prefers-reduced-motion: reduce), (max-width: 992px) {
+    .about-bio-section, .specializations { animation: none; }
+  }
+}
+@keyframes about-drift-slow { from { translate: 0 24px; } to { translate: 0 -24px; } }
+@keyframes about-drift-fast { from { translate: 0 56px; } to { translate: 0 -56px; } }
+
+/* The icon tile tips and the title shifts a touch as a card lifts. */
+.spec-icon { transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+.spec-card:hover .spec-icon { transform: rotate(-8deg) scale(1.08); }
+.spec-card h4 { transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+.spec-card:hover h4 { transform: translateX(4px); }
+
+/* The email link underlines itself from the left on hover. */
+.info-item a { position: relative; transition: color 0.25s; }
+.info-item a::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: -2px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.info-item a:hover::after { transform: scaleX(1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .spec-icon, .spec-card h4, .info-item a::after { transition: none; }
+  .spec-card:hover .spec-icon, .spec-card:hover h4 { transform: none; }
+}
